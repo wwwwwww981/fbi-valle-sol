@@ -37,6 +37,14 @@ client.on("interactionCreate", async interaction => {
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.commandName === "setup") {
+    if (interaction.user.id !== "1583587163046547519") {
+      await interaction.reply({
+        content: "No tienes permiso para ejecutar /setup.",
+        ephemeral: true
+      });
+      return;
+    }
+
     await interaction.deferReply({ ephemeral: true });
     try {
       let channel = findChannel(interaction.guild);
