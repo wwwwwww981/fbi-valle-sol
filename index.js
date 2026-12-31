@@ -9,6 +9,7 @@ const {
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const CHANNEL_NAME = "placas";
+const PLACA_ROLE_ID = "1588250646207922207";
 const locks = new Set();
 
 function nextPlateFromTopic(topic) {
@@ -71,6 +72,14 @@ client.on("interactionCreate", async interaction => {
   }
 
   if (interaction.commandName === "placa") {
+    if (!interaction.member.roles.cache.has(PLACA_ROLE_ID)) {
+      await interaction.reply({
+        content: "No tienes permiso para crear placas. Necesitas el rol autorizado del FBI Valle Sol.",
+        ephemeral: true
+      });
+      return;
+    }
+
     const guildId = interaction.guildId;
     if (locks.has(guildId)) {
       await interaction.reply({ content: "Se está registrando otra placa. Espera unos segundos y vuelve a intentarlo.", ephemeral: true });
