@@ -1,0 +1,9 @@
+{
+  "name": "fbi-valle-sol",
+  "version": "1.0.0",
+  "description": "Bot de gestión de placas del FBI de Valle Sol (Roleplay)",
+  "main": "index.js",
+  "scripts": { "start": "node index.js", "deploy": "node deploy-commands.js" },
+  "engines": { "node": ">=18.18.0" },
+  "dependencies": { "discord.js": "^14.19.3", "dotenv": "^16.4.7" }
+}
