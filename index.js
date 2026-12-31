@@ -12,7 +12,7 @@ const CHANNEL_NAME = "placas";
 const locks = new Set();
 
 function nextPlateFromTopic(topic) {
-  const match = String(topic || "").match(/Última placa:\\s*(\\d+)/i);
+  const match = String(topic || "").match(/Última placa:\s*(\d+)/i);
   return Math.max(1, (match ? Number(match[1]) : 0) + 1);
 }
 function padPlate(number) {
@@ -20,7 +20,7 @@ function padPlate(number) {
 }
 function isImage(file) {
   return (file.contentType || "").startsWith("image/") ||
-    /\\.(png|jpe?g|gif|webp)$/i.test(file.name || "");
+    /\.(png|jpe?g|gif|webp)$/i.test(file.name || "");
 }
 function findChannel(guild) {
   return guild.channels.cache.find(c =>
@@ -54,8 +54,8 @@ client.on("interactionCreate", async interaction => {
         .setColor(0x17365D)
         .setTitle("FBI VALLE SOL")
         .setDescription(
-          "**Registro de agentes — Roleplay**\\n\\n" +
-          "Este canal reúne las placas de los agentes registrados.\\n" +
+          "**Registro de agentes — Roleplay**\n\n" +
+          "Este canal reúne las placas de los agentes registrados.\n" +
           "Para crear una placa, utiliza **/placa** y completa el nombre, rango y fotografía."
         )
         .setFooter({ text: "FBI Valle Sol • Sistema de identificación RP" })
@@ -120,11 +120,11 @@ client.on("interactionCreate", async interaction => {
         .setAuthor({ name: "FEDERAL BUREAU OF INVESTIGATION" })
         .setTitle("IDENTIFICACIÓN DE AGENTE")
         .setDescription(
-          "**FBI VALLE SOL**\\n" +
-          "━━━━━━━━━━━━━━━━━━━━\\n" +
-          "**N.º DE PLACA**\\n# " + plate + "\\n\\n" +
-          "**AGENTE**\\n" + name + "\\n\\n" +
-          "**RANGO**\\n" + role.name
+          "**FBI VALLE SOL**\n" +
+          "━━━━━━━━━━━━━━━━━━━━\n" +
+          "**N.º DE PLACA**\n# " + plate + "\n\n" +
+          "**AGENTE**\n" + name + "\n\n" +
+          "**RANGO**\n" + role.name
         )
         .setImage(photo.url)
         .setFooter({ text: "VALLE SOL • IDENTIFICACIÓN FICTICIA PARA ROLEPLAY" })
@@ -132,7 +132,7 @@ client.on("interactionCreate", async interaction => {
 
       const posted = await channel.send({ embeds: [card] });
       await channel.setTopic("FBI Valle Sol | Última placa: " + plate);
-      await interaction.editReply("Placa #" + plate + " creada para " + name + " y publicada en <#" + channel.id + ">.\\n" + posted.url);
+      await interaction.editReply("Placa #" + plate + " creada para " + name + " y publicada en <#" + channel.id + ">.\n" + posted.url);
     } catch (error) {
       console.error("Error en /placa:", error);
       await interaction.editReply("Ha ocurrido un error al crear la placa. Revisa los permisos del bot e inténtalo de nuevo.");
