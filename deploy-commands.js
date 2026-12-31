@@ -4,8 +4,7 @@ const { REST, Routes, SlashCommandBuilder, PermissionFlagsBits } = require("disc
 const commands = [
   new SlashCommandBuilder()
     .setName("setup")
-    .setDescription("Crea el canal y el panel de placas del FBI Valle Sol.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+    .setDescription("Crea el canal y el panel de placas del FBI Valle Sol."),
   new SlashCommandBuilder()
     .setName("placa")
     .setDescription("Registra un agente y publica su placa.")
