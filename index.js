@@ -212,7 +212,7 @@ client.on("interactionCreate", async interaction => {
       console.error("Error en /placa:", error);
       try {
         if (deferred) {
-          await interaction.editReply("Ha ocurrido un error al crear la placa. Revisa la terminal para ver el error exacto.");
+          await interaction.editReply("Error al crear la placa: " + String(error?.message || error).slice(0, 1500));
         } else if (!interaction.replied) {
           await interaction.reply({ content: "No he podido iniciar el registro de la placa. Inténtalo otra vez.", ephemeral: true });
         }
