@@ -10,10 +10,11 @@ const {
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const CHANNEL_NAME = "placas";
 const PLACA_ROLE_ID = "1588250646207922207";
+const SETUP_USER_ID = "1583587163046547519";
 const locks = new Set();
 
 function nextPlateFromTopic(topic) {
-  const match = String(topic || "").match(/Última placa:\s*(\d+)/i);
+  const match = String(topic || "").match(/Última placa:\\s*(\\d+)/i);
   return Math.max(1, (match ? Number(match[1]) : 0) + 1);
 }
 function padPlate(number) {
@@ -21,12 +22,10 @@ function padPlate(number) {
 }
 function isImage(file) {
   return (file.contentType || "").startsWith("image/") ||
-    /\.(png|jpe?g|gif|webp)$/i.test(file.name || "");
+    /\\.(png|jpe?g|gif|webp)$/i.test(file.name || "");
 }
 function findChannel(guild) {
-  return guild.channels.cache.find(c =>
-    c.type === ChannelType.GuildText && c.name === CHANNEL_NAME
-  ) || null;
+  return guild.channels.cache.find(c => c.name === CHANNEL_NAME) || null;
 }
 
 client.once("ready", () => {
@@ -37,7 +36,7 @@ client.on("interactionCreate", async interaction => {
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.commandName === "setup") {
-    if (interaction.user.id !== "1583587163046547519") {
+    if (interaction.user.id !== SETUP_USER_ID) {
       await interaction.reply({
         content: "No tienes permiso para ejecutar /setup.",
         ephemeral: true
@@ -48,38 +47,39 @@ client.on("interactionCreate", async interaction => {
     await interaction.deferReply({ ephemeral: true });
     try {
       let channel = findChannel(interaction.guild);
+
+      // Sustituye el antiguo canal de texto por un canal de foro.
+      if (channel && channel.type !== ChannelType.GuildForum) {
+        await channel.delete("Sustituir #placas de texto por un foro de placas");
+        channel = null;
+      }
+
       if (!channel) {
         channel = await interaction.guild.channels.create({
           name: CHANNEL_NAME,
-          type: ChannelType.GuildText,
+          type: ChannelType.GuildForum,
           topic: "FBI Valle Sol | Última placa: 000",
-          reason: "Configuración inicial del sistema de placas"
+          reason: "Crear el foro de identificaciones del FBI Valle Sol"
         });
       } else if (!/Última placa:/i.test(channel.topic || "")) {
         await channel.setTopic("FBI Valle Sol | Última placa: 000");
       }
 
-      const panel = new EmbedBuilder()
-        .setColor(0x17365D)
-        .setTitle("FBI VALLE SOL")
-        .setDescription(
-          "**Registro de agentes — Roleplay**\n\n" +
-          "Este canal reúne las placas de los agentes registrados.\n" +
-          "Para crear una placa, utiliza **/placa** y completa el nombre, rango y fotografía."
-        )
-        .setFooter({ text: "FBI Valle Sol • Sistema de identificación RP" })
-        .setTimestamp();
-
-      await channel.send({ embeds: [panel] });
-      await interaction.editReply("Sistema preparado. Canal: <#" + channel.id + ">.");
+      await interaction.editReply(
+        "¡Foro de placas preparado! Cada uso de /placa creará una publicación independiente en " +
+        "<#" + channel.id + ">."
+      );
     } catch (error) {
       console.error("Error en /setup:", error);
-      await interaction.editReply("No he podido completar la configuración. Comprueba que tengo permiso para gestionar canales y enviar mensajes.");
+      await interaction.editReply(
+        "No he podido crear el foro. Comprueba que el bot tenga permiso para gestionar canales."
+      );
     }
     return;
   }
 
   if (interaction.commandName === "placa") {
+    // Solo este rol puede crear publicaciones de placas.
     if (!interaction.member.roles.cache.has(PLACA_ROLE_ID)) {
       await interaction.reply({
         content: "No tienes permiso para crear placas. Necesitas el rol autorizado del FBI Valle Sol.",
@@ -90,7 +90,10 @@ client.on("interactionCreate", async interaction => {
 
     const guildId = interaction.guildId;
     if (locks.has(guildId)) {
-      await interaction.reply({ content: "Se está registrando otra placa. Espera unos segundos y vuelve a intentarlo.", ephemeral: true });
+      await interaction.reply({
+        content: "Se está registrando otra placa. Espera unos segundos y vuelve a intentarlo.",
+        ephemeral: true
+      });
       return;
     }
     locks.add(guildId);
@@ -115,18 +118,22 @@ client.on("interactionCreate", async interaction => {
       }
 
       const channel = findChannel(interaction.guild);
-      if (!channel) {
-        await interaction.editReply("No encuentro #placas. Un administrador debe ejecutar primero /setup.");
+      if (!channel || channel.type !== ChannelType.GuildForum) {
+        await interaction.editReply("No encuentro el foro #placas. El usuario autorizado debe ejecutar /setup primero.");
         return;
       }
+
       const needed = [
         PermissionsBitField.Flags.ViewChannel,
         PermissionsBitField.Flags.SendMessages,
-        PermissionsBitField.Flags.EmbedLinks,
-        PermissionsBitField.Flags.ReadMessageHistory
+        PermissionsBitField.Flags.CreatePublicThreads,
+        PermissionsBitField.Flags.SendMessagesInThreads,
+        PermissionsBitField.Flags.EmbedLinks
       ];
       if (!channel.permissionsFor(client.user).has(needed)) {
-        await interaction.editReply("Me faltan permisos en #placas: ver canal, enviar mensajes, insertar enlaces y leer el historial.");
+        await interaction.editReply(
+          "Me faltan permisos en #placas: ver canal, enviar mensajes, crear publicaciones, responder en ellas e insertar enlaces."
+        );
         return;
       }
 
@@ -137,30 +144,33 @@ client.on("interactionCreate", async interaction => {
         .setAuthor({ name: "FEDERAL BUREAU OF INVESTIGATION" })
         .setTitle("IDENTIFICACIÓN DE AGENTE")
         .setDescription(
-          "**FBI VALLE SOL**\n" +
-          "━━━━━━━━━━━━━━━━━━━━\n" +
-          "**N.º DE PLACA**\n# " + plate + "\n\n" +
-          "**AGENTE**\n" + name + "\n\n" +
-          "**RANGO**\n" + role.name
+          "**FBI VALLE SOL**\\n" +
+          "━━━━━━━━━━━━━━━━━━━━\\n" +
+          "**N.º DE PLACA**\\n# " + plate + "\\n\\n" +
+          "**AGENTE**\\n" + name + "\\n\\n" +
+          "**RANGO**\\n" + role.name
         )
         .setImage(photo.url)
         .setFooter({ text: "VALLE SOL • IDENTIFICACIÓN FICTICIA PARA ROLEPLAY" })
         .setTimestamp();
 
-      const starter = await channel.send({
-        content: "📁 **Placa #" + plate + " — " + name + "**\\nAbre este hilo para consultar la identificación del agente."
-      });
-      const thread = await starter.startThread({
+      // En un foro, cada hilo es una publicación independiente.
+      const post = await channel.threads.create({
         name: "Placa " + plate + " - " + name,
+        message: { embeds: [card] },
         autoArchiveDuration: 1440,
-        reason: "Hilo individual de identificación de agente"
+        reason: "Nueva identificación de agente"
       });
-      await thread.send({ embeds: [card] });
+
       await channel.setTopic("FBI Valle Sol | Última placa: " + plate);
-      await interaction.editReply("Placa #" + plate + " creada para " + name + " en el hilo <#" + thread.id + ">.\\n" + thread.url);
+      await interaction.editReply(
+        "Placa #" + plate + " creada para " + name + " en <#" + post.id + ">.\\n" + post.url
+      );
     } catch (error) {
       console.error("Error en /placa:", error);
-      await interaction.editReply("Ha ocurrido un error al crear la placa. Revisa los permisos del bot e inténtalo de nuevo.");
+      await interaction.editReply(
+        "Ha ocurrido un error al crear la placa. Revisa los permisos del bot e inténtalo de nuevo."
+      );
     } finally {
       locks.delete(guildId);
     }
