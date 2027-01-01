@@ -147,9 +147,17 @@ client.on("interactionCreate", async interaction => {
         .setFooter({ text: "VALLE SOL • IDENTIFICACIÓN FICTICIA PARA ROLEPLAY" })
         .setTimestamp();
 
-      const posted = await channel.send({ embeds: [card] });
+      const starter = await channel.send({
+        content: "📁 **Placa #" + plate + " — " + name + "**\\nAbre este hilo para consultar la identificación del agente."
+      });
+      const thread = await starter.startThread({
+        name: "Placa " + plate + " - " + name,
+        autoArchiveDuration: 1440,
+        reason: "Hilo individual de identificación de agente"
+      });
+      await thread.send({ embeds: [card] });
       await channel.setTopic("FBI Valle Sol | Última placa: " + plate);
-      await interaction.editReply("Placa #" + plate + " creada para " + name + " y publicada en <#" + channel.id + ">.\n" + posted.url);
+      await interaction.editReply("Placa #" + plate + " creada para " + name + " en el hilo <#" + thread.id + ">.\\n" + thread.url);
     } catch (error) {
       console.error("Error en /placa:", error);
       await interaction.editReply("Ha ocurrido un error al crear la placa. Revisa los permisos del bot e inténtalo de nuevo.");
