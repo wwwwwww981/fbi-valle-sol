@@ -65,19 +65,19 @@ async function createPlatePng(photoUrl, plate, name, rank) {
     '<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b88727"/><stop offset=".5" stop-color="#f5d477"/><stop offset="1" stop-color="#b88727"/></linearGradient>',
     '<clipPath id="photoClip"><rect x="48" y="126" width="430" height="493" rx="18"/></clipPath></defs>',
     '<rect width="1200" height="675" fill="url(#bg)"/><rect x="18" y="18" width="1164" height="639" rx="24" fill="none" stroke="url(#gold)" stroke-width="5"/>',
-    '<text x="600" y="66" text-anchor="middle" fill="#f3d37b" font-family="Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="2">FEDERAL BUREAU OF INVESTIGATION</text>',
-    '<text x="600" y="105" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="3">IDENTIFICACIÓN DE AGENTE</text>',
+    '<text x="600" y="66" text-anchor="middle" fill="#f3d37b" font-family="DejaVu Sans,Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="2">FEDERAL BUREAU OF INVESTIGATION</text>',
+    '<text x="600" y="105" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="27" font-weight="700" letter-spacing="3">IDENTIFICACIÓN DE AGENTE</text>',
     '<rect x="48" y="126" width="430" height="493" rx="18" fill="#52606d" stroke="#d7b75d" stroke-width="4"/>',
     '<image href="' + photoData + '" x="48" y="126" width="430" height="493" preserveAspectRatio="xMidYMid slice" clip-path="url(#photoClip)"/>',
-    '<text x="535" y="171" fill="#f3d37b" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="2">FBI VALLE SOL</text><path d="M535 190 H1138" stroke="url(#gold)" stroke-width="3"/>',
-    '<text x="535" y="250" fill="#c6d1dc" font-family="Arial,sans-serif" font-size="20" font-weight="700">N.º DE PLACA</text><text x="535" y="310" fill="#ffffff" font-family="Arial,sans-serif" font-size="52" font-weight="700"># ' + safePlate + '</text>',
-    '<path d="M535 340 H1138" stroke="#607487" stroke-width="2"/><text x="535" y="397" fill="#c6d1dc" font-family="Arial,sans-serif" font-size="20" font-weight="700">AGENTE</text>',
-    '<text x="535" y="445" fill="#ffffff" font-family="Arial,sans-serif" font-size="35" font-weight="700">' + safeName + '</text>',
-    '<path d="M535 475 H1138" stroke="#607487" stroke-width="2"/><text x="535" y="532" fill="#c6d1dc" font-family="Arial,sans-serif" font-size="20" font-weight="700">RANGO</text>',
-    '<text x="535" y="574" fill="#ffffff" font-family="Arial,sans-serif" font-size="30" font-weight="700">' +
-      safeRankLines.map((line, index) => '<tspan x="535" dy="' + (index === 0 ? 0 : 34) + '">' + line + '</tspan>').join("") +
+    '<text x="565" y="171" fill="#f3d37b" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="2">FBI VALLE SOL</text><path d="M565 190 H1150" stroke="url(#gold)" stroke-width="3"/>',
+    '<text x="565" y="250" fill="#c6d1dc" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700">N.º DE PLACA</text><text x="565" y="310" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="52" font-weight="700"># ' + safePlate + '</text>',
+    '<path d="M565 340 H1150" stroke="#607487" stroke-width="2"/><text x="565" y="397" fill="#c6d1dc" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700">AGENTE</text>',
+    '<text x="565" y="445" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="32" font-weight="700" text-anchor="start">' + safeName + '</text>',
+    '<path d="M565 475 H1150" stroke="#607487" stroke-width="2"/><text x="565" y="532" fill="#c6d1dc" font-family="DejaVu Sans,Arial,sans-serif" font-size="20" font-weight="700">RANGO</text>',
+    '<text x="565" y="574" fill="#ffffff" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" font-weight="700" text-anchor="start">' +
+      safeRankLines.map((line, index) => '<tspan x="565" dy="' + (index === 0 ? 0 : 34) + '">' + line + '</tspan>').join("") +
       '</text>',
-    '<text x="600" y="640" text-anchor="middle" fill="#d7b75d" font-family="Arial,sans-serif" font-size="16" letter-spacing="1">VALLE SOL • IDENTIFICACIÓN FICTICIA PARA ROLEPLAY</text></svg>'
+    '<text x="600" y="640" text-anchor="middle" fill="#d7b75d" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" letter-spacing="1">VALLE SOL • IDENTIFICACIÓN FICTICIA PARA ROLEPLAY</text></svg>'
   ].join("");
 
   return sharp(Buffer.from(svg)).png().toBuffer();
