@@ -116,7 +116,7 @@ client.on("interactionCreate", async interaction => {
 
       let role = selectedRole;
       if (roleId) {
-        if (!/^\\d{17,20}$/.test(roleId.trim())) {
+        if (!/^\d{17,20}$/.test(roleId.trim())) {
           await interaction.editReply("El ID del rol no es válido. Copia el ID numérico del rol.");
           return;
         }
