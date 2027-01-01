@@ -187,14 +187,17 @@ client.on("interactionCreate", async interaction => {
 
       const number = nextPlateFromTopic(channel.topic);
       const plate = padPlate(number);
-      const png = await createPlatePng(photo.url, plate, name, role.name);
-      const filename = "placa-" + plate + ".png";
-      const attachment = new AttachmentBuilder(png, { name: filename });
       const card = new EmbedBuilder()
         .setColor(0x17365D)
-        .setTitle("FBI VALLE SOL • PLACA #" + plate)
-        .setImage("attachment://" + filename)
-        .setFooter({ text: "Identificación ficticia para roleplay" })
+        .setTitle("FEDERAL BUREAU OF INVESTIGATION")
+        .setDescription("**IDENTIFICACIÓN DE AGENTE**")
+        .addFields(
+          { name: "N.º DE PLACA", value: "# " + plate, inline: true },
+          { name: "AGENTE", value: name, inline: true },
+          { name: "RANGO", value: role.name, inline: false }
+        )
+        .setThumbnail(photo.url)
+        .setFooter({ text: "FBI VALLE SOL • Identificación ficticia para roleplay" })
         .setTimestamp();
 
       const post = await channel.threads.create({
