@@ -9,8 +9,9 @@ const commands = [
     .setName("placa")
     .setDescription("Registra un agente y publica su placa.")
     .addStringOption(o => o.setName("nombre").setDescription("Nombre del agente").setRequired(true).setMaxLength(80))
-    .addRoleOption(o => o.setName("rango").setDescription("Elige un rol del servidor").setRequired(true))
     .addAttachmentOption(o => o.setName("foto").setDescription("Fotografía del agente").setRequired(true))
+    .addRoleOption(o => o.setName("rango").setDescription("Selecciona el rol del agente (opcional si pones el ID)").setRequired(false))
+    .addStringOption(o => o.setName("rango_id").setDescription("ID del rol (opcional si seleccionas el rol)").setRequired(false).setMaxLength(20))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
 ].map(c => c.toJSON());
 
