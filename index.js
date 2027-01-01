@@ -202,7 +202,7 @@ client.on("interactionCreate", async interaction => {
 
       const post = await channel.threads.create({
         name: "Placa " + plate + " - " + name,
-        message: { embeds: [card], files: [attachment] },
+        message: { embeds: [card] },
         autoArchiveDuration: 1440,
         reason: "Nueva identificación de agente"
       });
