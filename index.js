@@ -101,8 +101,31 @@ client.on("interactionCreate", async interaction => {
 
     try {
       const name = interaction.options.getString("nombre", true).trim();
-      const role = interaction.options.getRole("rango", true);
+      const selectedRole = interaction.options.getRole("rango");
+      const roleId = interaction.options.getString("rango_id");
       const photo = interaction.options.getAttachment("foto", true);
+
+      if (selectedRole && roleId) {
+        await interaction.editReply("Elige el rango del menú o introduce su ID, pero no ambas opciones.");
+        return;
+      }
+      if (!selectedRole && !roleId) {
+        await interaction.editReply("Debes seleccionar un rango o introducir el ID de un rol.");
+        return;
+      }
+
+      let role = selectedRole;
+      if (roleId) {
+        if (!/^\\d{17,20}$/.test(roleId.trim())) {
+          await interaction.editReply("El ID del rol no es válido. Copia el ID numérico del rol.");
+          return;
+        }
+        role = await interaction.guild.roles.fetch(roleId.trim()).catch(() => null);
+        if (!role) {
+          await interaction.editReply("No encuentro ningún rol con ese ID en este servidor.");
+          return;
+        }
+      }
 
       if (!name) {
         await interaction.editReply("El nombre no puede estar vacío.");
