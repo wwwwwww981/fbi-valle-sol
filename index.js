@@ -42,7 +42,21 @@ async function createPlatePng(photoUrl, plate, name, rank) {
   const mime = response.headers.get("content-type") || "image/png";
   const photoData = "data:" + mime + ";base64," + photoBuffer.toString("base64");
   const safeName = xmlEscape(fitText(name, 34));
-  const safeRank = xmlEscape(fitText(rank, 34));
+  const rankText = fitText(rank, 50);
+  const rankWords = rankText.split(" ");
+  const rankLines = [];
+  let rankLine = "";
+  for (const word of rankWords) {
+    const candidate = rankLine ? rankLine + " " + word : word;
+    if (candidate.length > 25 && rankLine) {
+      rankLines.push(rankLine);
+      rankLine = word;
+    } else {
+      rankLine = candidate;
+    }
+  }
+  if (rankLine) rankLines.push(rankLine);
+  const safeRankLines = rankLines.slice(0, 2).map(xmlEscape);
   const safePlate = xmlEscape(plate);
 
   const svg = [
@@ -60,7 +74,9 @@ async function createPlatePng(photoUrl, plate, name, rank) {
     '<path d="M535 340 H1138" stroke="#607487" stroke-width="2"/><text x="535" y="397" fill="#c6d1dc" font-family="Arial,sans-serif" font-size="20" font-weight="700">AGENTE</text>',
     '<text x="535" y="445" fill="#ffffff" font-family="Arial,sans-serif" font-size="35" font-weight="700">' + safeName + '</text>',
     '<path d="M535 475 H1138" stroke="#607487" stroke-width="2"/><text x="535" y="532" fill="#c6d1dc" font-family="Arial,sans-serif" font-size="20" font-weight="700">RANGO</text>',
-    '<text x="535" y="580" fill="#ffffff" font-family="Arial,sans-serif" font-size="35" font-weight="700">' + safeRank + '</text>',
+    '<text x="535" y="574" fill="#ffffff" font-family="Arial,sans-serif" font-size="30" font-weight="700">' +
+      safeRankLines.map((line, index) => '<tspan x="535" dy="' + (index === 0 ? 0 : 34) + '">' + line + '</tspan>').join("") +
+      '</text>',
     '<text x="600" y="640" text-anchor="middle" fill="#d7b75d" font-family="Arial,sans-serif" font-size="16" letter-spacing="1">VALLE SOL • IDENTIFICACIÓN FICTICIA PARA ROLEPLAY</text></svg>'
   ].join("");
 
@@ -112,9 +128,10 @@ client.on("interactionCreate", async interaction => {
       return;
     }
     locks.add(guildId);
-    await interaction.deferReply({ ephemeral: true });
-
+    let deferred = false;
     try {
+      await interaction.deferReply({ ephemeral: true });
+      deferred = true;
       const name = interaction.options.getString("nombre", true).trim();
       const selectedRole = interaction.options.getRole("rango");
       const roleId = interaction.options.getString("rango_id");
@@ -190,7 +207,15 @@ client.on("interactionCreate", async interaction => {
       await interaction.editReply("Placa #" + plate + " creada para " + name + " en <#" + post.id + ">.\n" + post.url);
     } catch (error) {
       console.error("Error en /placa:", error);
-      await interaction.editReply("Ha ocurrido un error al crear la placa. Revisa la terminal para ver el error exacto.");
+      try {
+        if (deferred) {
+          await interaction.editReply("Ha ocurrido un error al crear la placa. Revisa la terminal para ver el error exacto.");
+        } else if (!interaction.replied) {
+          await interaction.reply({ content: "No he podido iniciar el registro de la placa. Inténtalo otra vez.", ephemeral: true });
+        }
+      } catch (replyError) {
+        console.error("No se pudo responder a la interacción:", replyError);
+      }
     } finally {
       locks.delete(guildId);
     }
