@@ -29,7 +29,8 @@ function xmlEscape(value) {
   })[ch]);
 }
 function fitText(value, maxLength) {
-  const clean = String(value).replace(/\s+/g, " ").trim();
+  // Normaliza letras decorativas Unicode para que se lean bien al dibujarlas en la placa.
+  const clean = String(value).normalize("NFKC").replace(/[\\u0000-\\u001F\\u007F]/g, "").replace(/\\s+/g, " ").trim();
   return clean.length > maxLength ? clean.slice(0, maxLength - 1) + "…" : clean;
 }
 async function createPlatePng(photoUrl, plate, name, rank) {
